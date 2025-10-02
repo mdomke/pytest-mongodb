@@ -39,3 +39,27 @@ def test_insert(mongodb):
 
 def test_mongo_engine(pytestconfig):
     assert plugin.mongo_engine() == "mongomock"
+
+
+def test_tz_aware_is_false(pytester):
+    pytester.makepyfile(
+        """
+        def test_func(mongodb):
+            assert mongodb.client._tz_aware is False
+        """
+    )
+
+    result = pytester.runpytest()
+    result.assert_outcomes(passed=1)
+
+
+def test_tz_aware_is_true(pytester):
+    pytester.makepyfile(
+        """
+        def test_func(mongodb):
+            assert mongodb.client._tz_aware is True
+        """
+    )
+
+    result = pytester.runpytest("--mongodb-tz-aware")
+    result.assert_outcomes(passed=1)

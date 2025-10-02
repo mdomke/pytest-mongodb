@@ -39,12 +39,23 @@ def pytest_addoption(parser):
         help="The name of the database where fixtures are created [pytest]",
         default="pytest",
     )
+    parser.addini(
+        name="mongodb_tz_aware",
+        help="The value of tz_aware attribute for MongoDB client [False]",
+        type="bool",
+        default=False,
+    )
 
     parser.addoption("--mongodb-fixture-dir", help="Try loading fixtures from this directory")
     parser.addoption("--mongodb-engine", help="The database engine to use [mongomock]")
     parser.addoption("--mongodb-host", help="The host where the mongodb-server runs")
     parser.addoption(
         "--mongodb-dbname", help="The name of the database where fixtures are created [pytest]"
+    )
+    parser.addoption(
+        "--mongodb-tz-aware",
+        help="The value of tz_aware attribute for MongoDB client",
+        action="store_true",
     )
 
 
@@ -66,12 +77,13 @@ def mongodb(pytestconfig):
 def make_mongo_client(config):
     engine = config.getoption("mongodb_engine") or config.getini("mongodb_engine")
     host = config.getoption("mongodb_host") or config.getini("mongodb_host")
+    tz_aware = config.getoption("mongodb_tz_aware") or config.getini("mongodb_tz_aware")
     if engine == "pymongo":
         if not HAVE_PYMONGO:
             pytest.fail("PyMongo is not installed.")
-        client = pymongo.MongoClient(host)
+        client = pymongo.MongoClient(host, tz_aware=tz_aware)
     else:
-        client = mongomock.MongoClient(host)
+        client = mongomock.MongoClient(host, tz_aware=tz_aware)
     return client
 
 

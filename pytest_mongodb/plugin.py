@@ -1,4 +1,3 @@
-import codecs
 import functools
 import json
 import os
@@ -112,7 +111,7 @@ def load_fixture(db, collection, path, file_format):
     try:
         docs = _cache[path]
     except KeyError:
-        with codecs.open(path, encoding="utf-8") as fp:
+        with open(path, encoding="utf-8") as fp:
             _cache[path] = docs = loader(fp)
     insert_many(db[collection], docs)
 
